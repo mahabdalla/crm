@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  krayin-db:
+    image: mariadb:10.6
+    container_name: krayin-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-krayin}
+      MYSQL_USER: ${DB_USERNAME:-krayin_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-krayin_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}
+    volumes:
+      - db-data:/var/lib/mysql
+    
+  krayin-app:
+    image: webkul/krayin:v2.1.2-https
+    container_name: krayin-app
+    restart: always
+    depends_on:
+      - krayin-db
+    ports:
+      - "80:80"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: krayin-db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-krayin}
+      DB_USERNAME: ${DB_USERNAME:-krayin_user}
+      DB_PASSWORD: ${DB_PASSWORD:-krayin_password}
+      APP_URL: http://localhost
+      APP_NAME: Krayin CRM
+      MAIL_FROM_ADDRESS: admin@example.com
+      MAIL_FROM_NAME: Krayin CRM
+    volumes:
+      - krayin-data:/var/www/html
+
+volumes:
+  db-data:
+  krayin-data:
